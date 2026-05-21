@@ -1,379 +1,363 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="zh-TW">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2575.6">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sleep in Gen ZZZ 拍貼機 Ultimate</title>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/uicons-solid-rounded/css/uicons-solid-rounded.css'>
+    <style>
+        /* 全域網點背景 */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: white;
+            background-image: radial-gradient(black 1.8px, transparent 0);
+            background-size: 15px 15px;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* --- 流星雨背景特效 --- */
+        #meteor-shower {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1; overflow: hidden;
+        }
+
+        .meteor {
+            position: absolute;
+            top: -100px;
+            width: 60px;
+            height: auto;
+            opacity: 1;
+            animation: meteorFall linear infinite;
+        }
+
+        @keyframes meteorFall {
+            0% { transform: translateY(0) translateX(0) rotate(-15deg); opacity: 1; }
+            100% { transform: translateY(120vh) translateX(-150px) rotate(-15deg); opacity: 1; }
+        }
+
+        /* 頁面容器設定 */
+        .page-container {
+            display: flex; justify-content: center; align-items: center;
+            height: 100%; width: 100%; position: relative; z-index: 10;
+        }
+
+        .page {
+            display: none; flex-direction: column; align-items: center;
+            width: 100%; max-width: 500px; text-align: center;
+        }
+
+        .active { display: flex; }
+
+        /* 通用按鈕樣式 */
+        .icon-btn {
+            background: white; border: 3px solid black; border-radius: 50%;
+            width: 60px; height: 60px; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; font-size: 24px; box-shadow: 4px 4px 0px black; transition: transform 0.1s;
+        }
+        .icon-btn i { display: flex; align-items: center; justify-content: center; height: 100%; }
+        .icon-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px black; }
+        .btn-label { font-size: 10px; font-weight: bold; margin-top: 8px; color: black; white-space: nowrap;}
+        .control-group { display: flex; flex-direction: column; align-items: center; }
+
+        /* 第一頁 */
+        #img-hero { width: 85%; max-height: 60vh; object-fit: contain; }
+        .start-btn {
+            background-color: #ff0000; color: white; border: none;
+            padding: 18px 50px; font-size: 26px; font-weight: 900; border-radius: 50px;
+            cursor: pointer; margin-top: 20px; box-shadow: 0 6px 0 #990000; transition: 0.1s;
+        }
+        .start-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #990000; }
+
+        /* 第二頁：拍攝區 */
+        .camera-wrapper {
+            position: relative; width: 95vw; height: 95vw;
+            max-width: 450px; max-height: 450px; border-radius: 50%;
+            border: 10px solid white; box-shadow: 0 0 30px rgba(0,0,0,0.3);
+            overflow: hidden; background: black;
+        }
+        video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.6) scaleX(-1); }
+        .stars-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; opacity: 0.4;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+            background-size: 150px;
+        }
+        .lens-flare {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 120px rgba(0,0,0,0.9); border-radius: 50%; pointer-events: none;
+        }
+        #countdown {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 150px; color: #fff; font-weight: 900;
+            text-shadow: 0 0 30px rgba(0,0,0,0.8); z-index: 20;
+        }
+
+        /* 按鈕控制區佈局 */
+        .controls {
+            display: grid;
+            gap: 15px; margin-top: 30px; width: 95%; max-width: 450px;
+            justify-content: center;
+        }
+        #page3 .controls { grid-template-columns: repeat(5, 1fr); }
+        #page4 .controls { grid-template-columns: repeat(2, 1fr); }
+
+        /* 第三頁：結果 */
+        #result-photo {
+            width: 85%; border-radius: 50%; border: 8px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* 第四頁：列印動畫 */
+        .printer-stage {
+            position: relative; width: 320px; height: 500px;
+            overflow: hidden; margin-bottom: 30px; display: flex; justify-content: center;
+        }
+        .printer-slot {
+            position: absolute; top: 0; width: 340px; height: 50px;
+            background: #222; border-bottom: 5px solid #000; border-radius: 0 0 10px 10px;
+            z-index: 10; box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .paper-sheet {
+            position: absolute; top: -1000px; width: 280px; padding: 0;
+            background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex; flex-direction: column;
+            animation: printScroll 6s linear infinite;
+        }
+        .print-strip-item { width: 100%; display: block; margin: 0; border: none; border-radius: 0; }
+
+        @keyframes printScroll {
+            0% { top: -1000px; }
+            100% { top: 600px; }
+        }
+    </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="zh-TW"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;Sleep in Gen ZZZ 拍貼機 Ultimate&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;link rel='stylesheet' href='https://cdn-uicons.flaticon.com/uicons-solid-rounded/css/uicons-solid-rounded.css'&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* 全域網點背景 */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>body {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-color: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-image: radial-gradient(black 1.8px, transparent 0);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-size: 15px 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-family: 'Arial', sans-serif;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>height: 100vh;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: relative;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* --- 流星雨背景特效 --- */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#meteor-shower {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>top: 0; left: 0; width: 100%; height: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>pointer-events: none; z-index: -1; overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.meteor {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: absolute;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>top: -100px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 60px;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>height: auto;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>opacity: 1;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>animation: meteorFall linear infinite;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>@keyframes meteorFall {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>0% { transform: translateY(0) translateX(0) rotate(-15deg); opacity: 1; }</p>
-<p class="p1"><span class="Apple-converted-space">            </span>100% { transform: translateY(120vh) translateX(-150px) rotate(-15deg); opacity: 1; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* 頁面容器設定 */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.page-container {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex; justify-content: center; align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>height: 100%; width: 100%; position: relative; z-index: 10;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.page {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: none; flex-direction: column; align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 100%; max-width: 500px; text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.active { display: flex; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* 通用按鈕樣式 */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.icon-btn {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: white; border: 3px solid black; border-radius: 50%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 60px; height: 60px; display: flex; justify-content: center; align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer; font-size: 24px; box-shadow: 4px 4px 0px black; transition: transform 0.1s;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.icon-btn i { display: flex; align-items: center; justify-content: center; height: 100%; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.icon-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px black; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.btn-label { font-size: 10px; font-weight: bold; margin-top: 8px; color: black; white-space: nowrap;}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.control-group { display: flex; flex-direction: column; align-items: center; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* 第一頁 */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#img-hero { width: 85%; max-height: 60vh; object-fit: contain; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.start-btn {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-color: #ff0000; color: white; border: none;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 18px 50px; font-size: 26px; font-weight: 900; border-radius: 50px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer; margin-top: 20px; box-shadow: 0 6px 0 #990000; transition: 0.1s;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.start-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #990000; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* 第二頁：拍攝區 */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.camera-wrapper {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: relative; width: 95vw; height: 95vw;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>max-width: 450px; max-height: 450px; border-radius: 50%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border: 10px solid white; box-shadow: 0 0 30px rgba(0,0,0,0.3);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>overflow: hidden; background: black;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.6) scaleX(-1); }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.stars-overlay {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: absolute; top: 0; left: 0; width: 100%; height: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>pointer-events: none; opacity: 0.4;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-image: url('https://www.transparenttextures.com/patterns/stardust.png');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-size: 150px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.lens-flare {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: absolute; top: 0; left: 0; width: 100%; height: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>box-shadow: inset 0 0 120px rgba(0,0,0,0.9); border-radius: 50%; pointer-events: none;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#countdown {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 150px; color: #fff; font-weight: 900;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>text-shadow: 0 0 30px rgba(0,0,0,0.8); z-index: 20;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* 按鈕控制區佈局 */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.controls {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>gap: 15px; margin-top: 30px; width: 95%; max-width: 450px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#page3 .controls { grid-template-columns: repeat(5, 1fr); }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#page4 .controls { grid-template-columns: repeat(2, 1fr); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* 第三頁：結果 */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#result-photo {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 85%; border-radius: 50%; border: 8px solid white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>box-shadow: 0 10px 30px rgba(0,0,0,0.3);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* 第四頁：列印動畫 */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.printer-stage {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: relative; width: 320px; height: 500px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>overflow: hidden; margin-bottom: 30px; display: flex; justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.printer-slot {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: absolute; top: 0; width: 340px; height: 50px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: #222; border-bottom: 5px solid #000; border-radius: 0 0 10px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>z-index: 10; box-shadow: 0 10px 20px rgba(0,0,0,0.5);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.paper-sheet {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: absolute; top: -1000px; width: 280px; padding: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.2);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex; flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>animation: printScroll 6s linear infinite;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.print-strip-item { width: 100%; display: block; margin: 0; border: none; border-radius: 0; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>@keyframes printScroll {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>0% { top: -1000px; }</p>
-<p class="p1"><span class="Apple-converted-space">            </span>100% { top: 600px; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="meteor-shower"&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="page-container"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="page1" class="page active"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;img src="https://i.ibb.co/qYFHSZk0/hero.png" id="img-hero" alt="Sleep Gen ZZZ"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="start-btn" onclick="goToPage2()"&gt;START&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="page2" class="page"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="camera-wrapper"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;video id="video" autoplay playsinline&gt;&lt;/video&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="stars-overlay"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="lens-flare"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="countdown"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="page3" class="page"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;img id="result-photo" src="" alt="Result"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="controls"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="control-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="icon-btn" onclick="window.location.reload()"&gt;&lt;i class="fi fi-sr-home"&gt;&lt;/i&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="btn-label"&gt;HOME&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="control-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="icon-btn" onclick="goToPage2()"&gt;&lt;i class="fi fi-sr-rotate-right"&gt;&lt;/i&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="btn-label"&gt;RETRY&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="control-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="icon-btn" onclick="downloadPhoto()"&gt;&lt;i class="fi fi-sr-download"&gt;&lt;/i&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="btn-label"&gt;SAVE&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="control-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="icon-btn" onclick="sharePhoto()"&gt;&lt;i class="fi fi-sr-redo"&gt;&lt;/i&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="btn-label"&gt;SHARE&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="control-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="icon-btn" onclick="goToPage4()"&gt;&lt;i class="fi fi-sr-add-document"&gt;&lt;/i&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="btn-label"&gt;PRINT&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="page4" class="page"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="printer-stage"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="printer-slot"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="paper-sheet"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;img src="https://i.ibb.co/FbhYWGXv/15-3.png" class="print-strip-item" alt="Top Header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;img id="print-image" class="print-strip-item" src="" alt="User Photo"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;img src="https://i.ibb.co/MDLFw7nV/15-2.png" class="print-strip-item" alt="Bottom Footer"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="controls"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="control-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="icon-btn" onclick="showPage('page3')"&gt;&lt;i class="fi fi-sr-undo"&gt;&lt;/i&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="btn-label"&gt;BACK&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="control-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="icon-btn" onclick="window.location.reload()"&gt;&lt;i class="fi fi-sr-home"&gt;&lt;/i&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="btn-label"&gt;HOME&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;canvas id="workCanvas" style="display:none;"&gt;&lt;/canvas&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const video = document.getElementById('video');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const canvas = document.getElementById('workCanvas');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const resultImg = document.getElementById('result-photo');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const printImg = document.getElementById('print-image');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const countdownEl = document.getElementById('countdown');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 流星雨生成</p>
-<p class="p1"><span class="Apple-converted-space">        </span>function createMeteors() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const meteorContainer = document.getElementById('meteor-shower');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const meteorCount = 15;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const meteorImgUrl = 'https://i.ibb.co/SD9CrV6K/59-1.png';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>for (let i = 0; i &lt; meteorCount; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const meteor = document.createElement('img');</p>
-<p class="p1"><span class="Apple-converted-space">                </span>meteor.src = meteorImgUrl;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>meteor.classList.add('meteor');</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const left = Math.random() * 100 + 'vw';</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const duration = Math.random() * 3 + 3 + 's';</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const delay = Math.random() * 5 + 's';</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const scale = Math.random() * 0.4 + 0.3;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>meteor.style.left = left;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>meteor.style.animationDuration = duration;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>meteor.style.animationDelay = delay;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>meteor.style.transform = `scale(${scale}) rotate(-15deg)`;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>meteorContainer.appendChild(meteor);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>window.onload = createMeteors;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 貼紙星星</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const starPatternImg = new Image();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>starPatternImg.crossOrigin = "anonymous";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>starPatternImg.src = 'https://www.transparenttextures.com/patterns/stardust.png';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function showPage(pageId) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.querySelectorAll('.page').forEach(p =&gt; p.classList.remove('active'));</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById(pageId).classList.add('active');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>async function goToPage2() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>showPage('page2');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>countdownEl.innerText = "";</p>
-<p class="p1"><span class="Apple-converted-space">            </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const stream = await navigator.mediaDevices.getUserMedia({</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>video: { facingMode: "user", aspectRatio: 1 }</p>
-<p class="p1"><span class="Apple-converted-space">                </span>});</p>
-<p class="p1"><span class="Apple-converted-space">                </span>video.srcObject = stream;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>video.onloadedmetadata = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>video.play();</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>startCountdown();</p>
-<p class="p1"><span class="Apple-converted-space">                </span>};</p>
-<p class="p1"><span class="Apple-converted-space">            </span>} catch (err) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>alert("攝影機開啟失敗。");</p>
-<p class="p1"><span class="Apple-converted-space">                </span>showPage('page1');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function startCountdown() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>let count = 3;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>countdownEl.innerText = count;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const timer = setInterval(() =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>count--;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>if (count &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>countdownEl.innerText = count;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>clearInterval(timer);</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>countdownEl.innerText = "";</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>takePhoto();</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}, 1000);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function takePhoto() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const ctx = canvas.getContext('2d');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const size = 1000;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>canvas.width = size; canvas.height = size;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const tempCanvas = document.createElement('canvas');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const tempCtx = tempCanvas.getContext('2d');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>tempCanvas.width = size; tempCanvas.height = size;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>tempCtx.translate(size, 0);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>tempCtx.scale(-1, 1);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>tempCtx.drawImage(video, 0, 0, size, size);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const imgData = tempCtx.getImageData(0, 0, size, size);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const outData = ctx.createImageData(size, size);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>for (let y = 0; y &lt; size; y++) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>for (let x = 0; x &lt; size; x++) {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>let nx = (2 * x) / size - 1;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>let ny = (2 * y) / size - 1;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>let r = Math.sqrt(nx * nx + ny * ny);</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>if (r &lt; 1.0) {</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>let theta = Math.atan2(ny, nx);</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>let r_distorted = Math.pow(r, 1.8);</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>let nx2 = r_distorted * Math.cos(theta);</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>let ny2 = r_distorted * Math.sin(theta);</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>let x2 = Math.floor(((nx2 + 1) * size) / 2);</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>let y2 = Math.floor(((ny2 + 1) * size) / 2);</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>if (x2 &gt;= 0 &amp;&amp; x2 &lt; size &amp;&amp; y2 &gt;= 0 &amp;&amp; y2 &lt; size) {</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>let i = (y * size + x) * 4;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>let i2 = (y2 * size + x2) * 4;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>outData.data[i] = imgData.data[i2];</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>outData.data[i+1] = imgData.data[i2+1];</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>outData.data[i+2] = imgData.data[i2+2];</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>outData.data[i+3] = 255;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.putImageData(outData, 0, 0);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.globalAlpha = 0.4;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (starPatternImg.complete) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const pattern = ctx.createPattern(starPatternImg, 'repeat');</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ctx.fillStyle = pattern;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ctx.fillRect(0, 0, size, size);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.globalAlpha = 1.0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.beginPath();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.arc(size/2, size/2, size/2, 0, Math.PI * 2);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.lineWidth = 60; ctx.strokeStyle = "black"; ctx.stroke();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>resultImg.src = canvas.toDataURL('image/png');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>stopCamera();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>showPage('page3');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function goToPage4() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>printImg.src = resultImg.src;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>showPage('page4');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function stopCamera() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const stream = video.srcObject;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (stream) { stream.getTracks().forEach(track =&gt; track.stop()); }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function downloadPhoto() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (!resultImg.src || resultImg.src === "") return;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const link = document.createElement('a');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>link.download = 'GenZZZ_Photo.png';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>link.href = resultImg.src;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.body.appendChild(link);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>link.click();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.body.removeChild(link);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>async function sharePhoto() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (navigator.share &amp;&amp; resultImg.src) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>const blob = await (await fetch(resultImg.src)).blob();</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>const file = new File([blob], 'GenZZZ.png', { type: 'image/png' });</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>await navigator.share({ files: [file], title: 'Sleep Gen ZZZ' });</p>
-<p class="p1"><span class="Apple-converted-space">                </span>} catch (e) { }</p>
-<p class="p1"><span class="Apple-converted-space">            </span>} else { alert("請長按圖片儲存後分享"); }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+
+    <div id="meteor-shower"></div>
+
+    <div class="page-container">
+        <div id="page1" class="page active">
+            <img src="https://i.ibb.co/qYFHSZk0/hero.png" id="img-hero" alt="Sleep Gen ZZZ">
+            <button class="start-btn" onclick="goToPage2()">START</button>
+        </div>
+
+        <div id="page2" class="page">
+            <div class="camera-wrapper">
+                <video id="video" autoplay playsinline></video>
+                <div class="stars-overlay"></div>
+                <div class="lens-flare"></div>
+                <div id="countdown"></div>
+            </div>
+        </div>
+
+        <div id="page3" class="page">
+            <img id="result-photo" src="" alt="Result">
+            <div class="controls">
+                <div class="control-group">
+                    <div class="icon-btn" onclick="window.location.reload()"><i class="fi fi-sr-home"></i></div>
+                    <span class="btn-label">HOME</span>
+                </div>
+                <div class="control-group">
+                    <div class="icon-btn" onclick="goToPage2()"><i class="fi fi-sr-rotate-right"></i></div>
+                    <span class="btn-label">RETRY</span>
+                </div>
+                <div class="control-group">
+                    <div class="icon-btn" onclick="downloadPhoto()"><i class="fi fi-sr-download"></i></div>
+                    <span class="btn-label">SAVE</span>
+                </div>
+                <div class="control-group">
+                    <div class="icon-btn" onclick="sharePhoto()"><i class="fi fi-sr-redo"></i></div>
+                    <span class="btn-label">SHARE</span>
+                </div>
+                <div class="control-group">
+                    <div class="icon-btn" onclick="goToPage4()"><i class="fi fi-sr-add-document"></i></div>
+                    <span class="btn-label">PRINT</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="page4" class="page">
+            <div class="printer-stage">
+                <div class="printer-slot"></div>
+                <div class="paper-sheet">
+                    <img src="https://i.ibb.co/FbhYWGXv/15-3.png" class="print-strip-item" alt="Top Header">
+                    <img id="print-image" class="print-strip-item" src="" alt="User Photo">
+                    <img src="https://i.ibb.co/MDLFw7nV/15-2.png" class="print-strip-item" alt="Bottom Footer">
+                </div>
+            </div>
+            <div class="controls">
+                <div class="control-group">
+                    <div class="icon-btn" onclick="showPage('page3')"><i class="fi fi-sr-undo"></i></div>
+                    <span class="btn-label">BACK</span>
+                </div>
+                <div class="control-group">
+                    <div class="icon-btn" onclick="window.location.reload()"><i class="fi fi-sr-home"></i></div>
+                    <span class="btn-label">HOME</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="workCanvas" style="display:none;"></canvas>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('workCanvas');
+        const resultImg = document.getElementById('result-photo');
+        const printImg = document.getElementById('print-image');
+        const countdownEl = document.getElementById('countdown');
+
+        // 流星雨生成
+        function createMeteors() {
+            const meteorContainer = document.getElementById('meteor-shower');
+            const meteorCount = 15;
+            const meteorImgUrl = 'https://i.ibb.co/SD9CrV6K/59-1.png';
+
+            for (let i = 0; i < meteorCount; i++) {
+                const meteor = document.createElement('img');
+                meteor.src = meteorImgUrl;
+                meteor.classList.add('meteor');
+                const left = Math.random() * 100 + 'vw';
+                const duration = Math.random() * 3 + 3 + 's';
+                const delay = Math.random() * 5 + 's';
+                const scale = Math.random() * 0.4 + 0.3;
+                meteor.style.left = left;
+                meteor.style.animationDuration = duration;
+                meteor.style.animationDelay = delay;
+                meteor.style.transform = `scale(${scale}) rotate(-15deg)`;
+                meteorContainer.appendChild(meteor);
+            }
+        }
+        window.onload = createMeteors;
+
+        // 貼紙星星
+        const starPatternImg = new Image();
+        starPatternImg.crossOrigin = "anonymous";
+        starPatternImg.src = 'https://www.transparenttextures.com/patterns/stardust.png';
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        async function goToPage2() {
+            showPage('page2');
+            countdownEl.innerText = "";
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user", aspectRatio: 1 }
+                });
+                video.srcObject = stream;
+                video.onloadedmetadata = () => {
+                    video.play();
+                    startCountdown();
+                };
+            } catch (err) {
+                alert("攝影機開啟失敗。");
+                showPage('page1');
+            }
+        }
+
+        function startCountdown() {
+            let count = 3;
+            countdownEl.innerText = count;
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.innerText = count;
+                } else {
+                    clearInterval(timer);
+                    countdownEl.innerText = "";
+                    takePhoto();
+                }
+            }, 1000);
+        }
+
+        function takePhoto() {
+            const ctx = canvas.getContext('2d');
+            const size = 1000;
+            canvas.width = size; canvas.height = size;
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = size; tempCanvas.height = size;
+            tempCtx.translate(size, 0);
+            tempCtx.scale(-1, 1);
+            tempCtx.drawImage(video, 0, 0, size, size);
+            const imgData = tempCtx.getImageData(0, 0, size, size);
+            const outData = ctx.createImageData(size, size);
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    let nx = (2 * x) / size - 1;
+                    let ny = (2 * y) / size - 1;
+                    let r = Math.sqrt(nx * nx + ny * ny);
+                    if (r < 1.0) {
+                        let theta = Math.atan2(ny, nx);
+                        let r_distorted = Math.pow(r, 1.8);
+                        let nx2 = r_distorted * Math.cos(theta);
+                        let ny2 = r_distorted * Math.sin(theta);
+                        let x2 = Math.floor(((nx2 + 1) * size) / 2);
+                        let y2 = Math.floor(((ny2 + 1) * size) / 2);
+                        if (x2 >= 0 && x2 < size && y2 >= 0 && y2 < size) {
+                            let i = (y * size + x) * 4;
+                            let i2 = (y2 * size + x2) * 4;
+                            outData.data[i] = imgData.data[i2];
+                            outData.data[i+1] = imgData.data[i2+1];
+                            outData.data[i+2] = imgData.data[i2+2];
+                            outData.data[i+3] = 255;
+                        }
+                    }
+                }
+            }
+            ctx.putImageData(outData, 0, 0);
+            ctx.globalAlpha = 0.4;
+            if (starPatternImg.complete) {
+                const pattern = ctx.createPattern(starPatternImg, 'repeat');
+                ctx.fillStyle = pattern;
+                ctx.fillRect(0, 0, size, size);
+            }
+            ctx.globalAlpha = 1.0;
+            ctx.beginPath();
+            ctx.arc(size/2, size/2, size/2, 0, Math.PI * 2);
+            ctx.lineWidth = 60; ctx.strokeStyle = "black"; ctx.stroke();
+            resultImg.src = canvas.toDataURL('image/png');
+            stopCamera();
+            showPage('page3');
+        }
+
+        function goToPage4() {
+            printImg.src = resultImg.src;
+            showPage('page4');
+        }
+
+        function stopCamera() {
+            const stream = video.srcObject;
+            if (stream) { stream.getTracks().forEach(track => track.stop()); }
+        }
+
+        function downloadPhoto() {
+            if (!resultImg.src || resultImg.src === "") return;
+            const link = document.createElement('a');
+            link.download = 'GenZZZ_Photo.png';
+            link.href = resultImg.src;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function sharePhoto() {
+            if (navigator.share && resultImg.src) {
+                try {
+                    const blob = await (await fetch(resultImg.src)).blob();
+                    const file = new File([blob], 'GenZZZ.png', { type: 'image/png' });
+                    await navigator.share({ files: [file], title: 'Sleep Gen ZZZ' });
+                } catch (e) { }
+            } else { alert("請長按圖片儲存後分享"); }
+        }
+    </script>
 </body>
 </html>
